@@ -283,3 +283,19 @@ function werkWeekquizBij() {
 
 werkWeekquizBij();
 setInterval(werkWeekquizBij, 1000);
+
+// Beursbrief: HTML kiest het symbool, JavaScript laadt het koersblokje.
+document.querySelectorAll("[data-beurssymbool]").forEach((blok) => {
+  const script = document.createElement("script");
+  script.src = "https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js";
+  script.async = true;
+  script.textContent = JSON.stringify({
+    symbol: blok.dataset.beurssymbool,
+    width: "100%",
+    locale: "nl",
+    colorTheme: "light",
+    isTransparent: true
+  });
+
+  blok.appendChild(script);
+});
