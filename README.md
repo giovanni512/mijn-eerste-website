@@ -28,4 +28,4 @@ Weerdata komt van [Open-Meteo](https://open-meteo.com/), koersen van [TradingVie
 
 ## Proefeditie
 
-`main` is de basisversie. Op `proefeditie` oefen ik met wijzigingen zonder de basisversie aan te passen. Dit is een los prototype; het is niet gekoppeld aan het Vecta Verde-dashboard en leest geen persoonlijke agenda’s.
+`main` is de basisversie. Op `proefeditie` oefen ik met wijzigingen zonder de basisversie aan te passen. Dit is een los prototype.
