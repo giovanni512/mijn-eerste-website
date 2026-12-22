@@ -1,14 +1,385 @@
+/* 1. Basiskleuren en afmetingen */
+:root {
+  --papier: #f3e7ca;
+  --inkt: #282116;
+  --lijn: #62513a;
+  --rand: #b6a387;
+  --krantbreedte: 940px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  background-color: #dacdb3;
-  color: #203d32;
-  font-family: Georgia, serif;
-  max-width: 720px;
-  margin: 40px auto;
-  padding: 0 20px;
+  --lucht: linear-gradient(#8194a5, #e1e7eb);
+  margin: 0;
+  min-height: 100vh;
+  padding: clamp(12px, 4vw, 36px) 12px;
+  color: var(--inkt);
+  background: var(--lucht) fixed;
+  font: 1rem/1.5 Georgia, "Times New Roman", serif;
+}
+
+/* 2. De lucht: JavaScript kiest het weer, CSS schildert het. */
+body[data-weer="zon"] {
+  --lucht:
+    radial-gradient(circle at 88% 14%, #ffe36d 0 42px, #ffc84c66 44px 85px, transparent 112px),
+    linear-gradient(#49abea, #d6f1ff 65%, #fff0b8);
+}
+
+body[data-weer="bewolkt"] {
+  --lucht:
+    radial-gradient(ellipse at 9% 22%, #f6f7fa 0 10%, transparent 32%),
+    radial-gradient(ellipse at 86% 16%, #f0f3f6 0 12%, transparent 35%),
+    linear-gradient(#748394, #d4dce6);
+}
+
+body[data-weer="regen"] {
+  --lucht: linear-gradient(#263b53, #67829a);
+}
+
+body[data-weer="sneeuw"] {
+  --lucht:
+    radial-gradient(circle at 14% 20%, white 0 4px, transparent 5px),
+    radial-gradient(circle at 87% 30%, white 0 5px, transparent 6px),
+    radial-gradient(circle at 93% 10%, white 0 3px, transparent 4px),
+    linear-gradient(#9fbcd4, #eff9ff);
+}
+
+body.nacht {
+  --lucht: linear-gradient(#10182c, #394b65);
+}
+
+body.nacht[data-weer="zon"] {
+  --lucht:
+    radial-gradient(circle at 88% 14%, #f7e9be 0 24px, transparent 26px),
+    linear-gradient(#10182c, #394b65);
+}
+
+body[data-weer="regen"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    115deg, transparent 0 19px, #e1f4ff66 20px 21px, transparent 22px 43px
+  );
+  animation: regen 0.8s linear infinite;
+}
+
+@keyframes regen {
+  from { background-position: 0 0; }
+  to { background-position: -16px 96px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-weer="regen"]::before { animation: none; }
+}
+
+/* 3. Eén doorlopend krantenvel */
+header,
+main,
+footer {
+  position: relative;
+  width: min(100%, var(--krantbreedte));
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 32px);
+  background: var(--papier);
+  border-inline: 1px solid var(--rand);
 }
 
 header {
+  background: color-mix(in srgb, var(--papier) 92%, transparent);
+  border-top: 1px solid var(--rand);
+  border-bottom: 6px double var(--lijn);
   text-align: center;
-  border-bottom: 3px double #203d32;
-  padding-bottom: 16px;
+}
+
+h1 {
+  margin: 10px 0;
+  font-size: clamp(2rem, 8vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.ondertitel {
+  margin: 12px 0 0;
+  font-style: italic;
+}
+
+.editie {
+  margin: 14px 0;
+  padding: 6px 0;
+  border-block: 1px solid var(--lijn);
+  font-size: 0.75rem;
+  font-weight: bold;
+  letter-spacing: 0.16em;
+}
+
+.krantenregel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rand);
+  font-size: 0.85rem;
+}
+
+.weerregel {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 8px;
+  padding-left: 12px;
+  border-left: 1px solid var(--rand);
+}
+
+.alleen-voorlezen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 4. Hoofdverhaal en quizkolom */
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 24px;
+}
+
+main > section {
+  padding-left: 24px;
+  border-left: 1px solid var(--lijn);
+}
+
+main h2 {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+main h3 {
+  margin: 0;
+  font-size: clamp(1.7rem, 4vw, 2.8rem);
+  line-height: 1.03;
+}
+
+.hoofdverhaal p:first-of-type::first-letter {
+  float: left;
+  margin-right: 6px;
+  font-size: 3rem;
+  line-height: 0.85;
+  font-weight: bold;
+}
+
+button {
+  margin: 4px 4px 4px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--lijn);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover { background: #e4d4b0; }
+
+button:focus-visible {
+  outline: 2px solid var(--inkt);
+  outline-offset: 3px;
+}
+
+#quiz-antwoord {
+  min-height: 1.5em;
+  font-weight: bold;
+}
+
+footer {
+  padding-block: 12px;
+  border-top: 3px double var(--lijn);
+  border-bottom: 1px solid var(--rand);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* 5. Op mobiel vallen de kolommen onder elkaar. */
+@media (max-width: 600px) {
+  main { grid-template-columns: 1fr; }
+
+  main > section {
+    padding: 16px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--lijn);
+  }
+}
+
+/* 6. Feestdagenkalender */
+.feestkalender {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 3px double var(--lijn);
+}
+
+#feest-afteller {
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+#feestdagen-lijst {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#feestdagen-lijst li {
+  padding: 4px 0;
+  border-bottom: 1px dotted var(--rand);
+}
+
+/* 7. Analoge klok */
+.horloge {
+  position: relative;
+  width: 42px;
+  aspect-ratio: 1;
+  flex: 0 0 42px;
+  border: 2px solid #aa8742;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #37664c, #102d23 75%);
+  box-shadow: inset 0 0 0 2px #e6cd8e, 0 2px 6px #28211630;
+}
+.horloge::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#e6cd8e 0deg 1deg, transparent 1deg 6deg);
+  mask: radial-gradient(transparent 65%, #000 67%);
+}
+.wijzer {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 50%;
+  transform: translateX(-50%) rotate(var(--hoek, 0deg));
+  transform-origin: center bottom;
+  border-radius: 4px;
+  background: #e6cd8e;
+}
+.uurwijzer { width: 2px; height: 23%; }
+.minuutwijzer { width: 2px; height: 31%; }
+.secondewijzer { width: 1px; height: 37%; background: #f7a16e; }
+.horloge-midden {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #f0dea4;
+}
+
+
+/* Korte krantennieuwtjes onder het hoofdverhaal */
+.korte-berichten {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 3px double var(--lijn);
+}
+
+.berichten-raster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.berichten-raster article + article {
+  padding-left: 16px;
+  border-left: 1px solid var(--rand);
+}
+
+.berichten-raster h3 {
+  font-size: 1.15rem;
+  line-height: 1.16;
+}
+
+.berichten-raster p {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 480px) {
+  .weerregel {
+    flex-basis: 100%;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .berichten-raster {
+    grid-template-columns: 1fr;
+  }
+
+  .berichten-raster article + article {
+    padding: 12px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--rand);
+  }
+}
+
+/* 8. Beursbrief: vier vaste koersen, geen scrollende ticker */
+.beursbrief {
+  position: relative;
+  width: min(100%, var(--krantbreedte));
+  margin: 0 auto;
+  padding: 12px clamp(16px, 4vw, 32px);
+  background: var(--papier);
+  border-inline: 1px solid var(--rand);
+  border-bottom: 1px solid var(--lijn);
+}
+
+.beursbrief h2,
+.beurskoers h3 {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.beursbrief h2 {
+  margin-bottom: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.beursraster {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.beurskoers { min-width: 0; }
+
+.beurskoers a,
+.beursbrief > p {
+  color: var(--lijn);
+  font-size: 0.75rem;
+}
+
+.beursbrief > p { margin: 8px 0 0; }
+
+@media (max-width: 800px) {
+  .beursraster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .beursraster { grid-template-columns: 1fr; }
 }
